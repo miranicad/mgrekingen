@@ -27,9 +27,8 @@ jobs:
       - name: Website zusammenstellen
         run: |
           mkdir -p _site
-          cp index.html _site/
-          cp -r design-system _site/
-          cp CNAME _site/
+          cp index.html CNAME favicon.ico favicon-32.png apple-touch-icon.png _site/
+          cp -r design-system rueckblick anlaesse _site/
 
       - name: Pages konfigurieren
         uses: actions/configure-pages@v5

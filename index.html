@@ -116,6 +116,19 @@
   .gallery img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 25%; display: block; border-radius: var(--radius-md); background: var(--surface-tint); }
   .gallery figcaption { margin-top: var(--space-2); font-size: 14px; line-height: 20px; color: var(--ink-muted); }
   .gallery .ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--ink-muted); font-style: italic; border: 1px dashed var(--ink-muted); border-radius: var(--radius-md); box-sizing: border-box; }
+  /* Flyer in der Kachel, gross im Overlay */
+  .facts-flyer { display: flex; gap: var(--space-4); align-items: flex-start; }
+  .facts-flyer .facts { flex: 1 1 auto; min-width: 0; }
+  .facts-flyer .flyer-thumb { flex: 0 0 140px; width: 140px; }
+  .flyer-thumb { display: block; margin-top: var(--space-4); padding: 0; border: 0; background: none; cursor: zoom-in; text-align: left; width: 160px; font: inherit; }
+  .flyer-thumb img { width: 100%; height: auto; display: block; border-radius: var(--radius-md); }
+  .flyer-thumb .small { display: block; margin-top: var(--space-2); color: var(--blue-text); text-decoration: underline; }
+  .flyer-thumb:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-md); }
+  .flyer-dialog { padding: 0; border: 0; background: transparent; max-width: min(92vw, 640px); max-height: 92vh; overflow: visible; }
+  .flyer-dialog::backdrop { background: rgba(15, 28, 38, 0.8); }
+  .flyer-dialog img { display: block; width: auto; height: auto; max-width: 100%; max-height: 90vh; border-radius: var(--radius-md); cursor: zoom-out; }
+  .flyer-close { position: absolute; top: -16px; right: -16px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; color: #13324a; font-size: 28px; line-height: 44px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+  .flyer-close:focus-visible { outline: 2px solid #1d6fa3; outline-offset: 2px; }
   .cols { margin-top: var(--space-5); display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); }
   .card { background: var(--surface-tint); border-radius: var(--radius-md); padding: var(--space-4); }
   .card p { margin-top: var(--space-2); }
@@ -128,6 +141,8 @@
   footer .wrap { padding-block: var(--space-5); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); }
 
   @media (max-width: 720px) {
+    .flyer-close { top: 8px; right: 8px; }
+    .facts-flyer { flex-direction: column; gap: 0; }
     .gallery { grid-template-columns: 1fr; }
     header { position: static; }
     header .wrap { flex-direction: column; align-items: flex-start; }
@@ -217,12 +232,22 @@
           </div>
           <div class="more-body">
             <div>
-              <dl class="facts">
-                <div><dt>Was</dt><dd>Die Musikgesellschaft Rekingen spielt ihr traditionelles Weihnachtsständli, zuerst in Mellikon, danach in Rekingen.</dd></div>
-                <div><dt>18.30 Uhr</dt><dd>MZA Mellikon</dd></div>
-                <div><dt>19.30 Uhr</dt><dd>Schulhaus Rekingen</dd></div>
-                <div><dt>Eintritt</dt><dd>gratis</dd></div>
-              </dl>
+              <div class="facts-flyer">
+                <dl class="facts">
+                  <div><dt>Was</dt><dd>Die Musikgesellschaft Rekingen spielt ihr traditionelles Weihnachtsständli, zuerst in Mellikon, danach in Rekingen.</dd></div>
+                  <div><dt>18.30 Uhr</dt><dd>MZA Mellikon</dd></div>
+                  <div><dt>19.30 Uhr</dt><dd>Schulhaus Rekingen</dd></div>
+                  <div><dt>Eintritt</dt><dd>gratis</dd></div>
+                </dl>
+                  <button class="flyer-thumb" type="button" data-dialog="flyer-weihnacht" aria-label="Flyer vergrössern">
+                    <img src="anlaesse/weihnachtskonzert-2026.jpg" alt="" width="1000" height="1333" loading="lazy">
+                    <span class="small">Flyer vergrössern</span>
+                  </button>
+              </div>
+                <dialog class="flyer-dialog" id="flyer-weihnacht" aria-label="Flyer Weihnachtskonzert">
+                  <button class="flyer-close" type="button" aria-label="Schliessen">&times;</button>
+                  <img src="anlaesse/weihnachtskonzert-2026.jpg" alt="Flyer Weihnachtskonzert 23. Dezember 2026: 18.30 Uhr Mellikon bei der Mehrzweckanlage, 19.30 Uhr Rekingen bei der Schulanlage, Weihnachtsgedanken von Gemeinderat Rolf Stettler, Glühwein, Punsch und Wurst vom Grill" width="1000" height="1333">
+                </dialog>
             </div>
           </div>
         </div>
@@ -334,7 +359,7 @@
   (function () {
     var d = new Date();
     var heute = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    var karten = document.querySelectorAll('.more[data-date]');
+    var karten = document.querySelectorAll('#konzert [data-date]');
     var sichtbar = 0;
     karten.forEach(function (k) {
       if (k.dataset.date < heute) { k.remove(); } else { sichtbar++; }
@@ -346,6 +371,15 @@
       document.querySelector('#konzert .wrap').appendChild(p);
     }
   })();
+</script>
+<script>
+  // Flyer-Overlay: öffnen per Klick, schliessen per Klick daneben, aufs Bild, X oder Esc
+  document.querySelectorAll('[data-dialog]').forEach(function (btn) {
+    var dlg = document.getElementById(btn.dataset.dialog);
+    if (!dlg || !dlg.showModal) return;
+    btn.addEventListener('click', function () { dlg.showModal(); });
+    dlg.addEventListener('click', function () { dlg.close(); });
+  });
 </script>
 </body>
 </html>
